@@ -429,7 +429,7 @@ if command -v certbot >/dev/null 2>&1; then
   # Vercel 프록시는 https://$ORIGIN_DOMAIN 으로 요청합니다.
   sudo certbot certonly --webroot -w /var/www/html -d "$ORIGIN_DOMAIN" --cert-name "$ORIGIN_DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --keep-until-expiring || true
   write_nginx_http
-  if [[ -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/fullchain.pem" && -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/privkey.pem" ]]; then
+  if sudo test -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/fullchain.pem" && sudo test -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/privkey.pem"; then
     sudo tee -a /etc/nginx/sites-available/cs-flashcards >/dev/null <<EOF
 
 server {
