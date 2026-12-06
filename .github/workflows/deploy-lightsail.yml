@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ssh"
-          printf '%s' "${{ secrets.LIGHTSAIL_SSH_KEY }}" > "$RUNNER_TEMP/ssh/lightsail.pem"
+          printf '%s\n' "${{ secrets.LIGHTSAIL_SSH_KEY }}" > "$RUNNER_TEMP/ssh/lightsail.pem"
           chmod 600 "$RUNNER_TEMP/ssh/lightsail.pem"
 
       - name: Deploy app and CSV to Lightsail
