@@ -14,11 +14,11 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "http://cs-origin.chamung.com/"
+      "destination": "https://cs-origin.chamung.com/"
     },
     {
       "source": "/:path*",
-      "destination": "http://cs-origin.chamung.com/:path*"
+      "destination": "https://cs-origin.chamung.com/:path*"
     }
   ],
   "headers": [

@@ -401,6 +401,8 @@ server {
 
     client_max_body_size 20m;
 
+    location ^~ /.well-known/acme-challenge/ { root /var/www/html; }
+
     location / {
         proxy_pass http://127.0.0.1:$REMOTE_PORT;
         proxy_http_version 1.1;
@@ -423,9 +425,11 @@ sudo systemctl reload nginx
 if command -v certbot >/dev/null 2>&1; then
   # HTTPS 인증서는 발급하되, Lightsail 외부 방화벽에서 443이 닫혀 있을 수 있으므로
   # HTTP를 강제 HTTPS로 리다이렉트하지 않습니다. 443이 열린 환경에서는 HTTPS도 동작합니다.
-  sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos --email "admin@$DOMAIN" --no-redirect || true
+  # 공개 도메인($DOMAIN)은 Vercel을 가리키므로 이 서버를 가리키는 원본 도메인에 인증서를 발급합니다.
+  # Vercel 프록시는 https://$ORIGIN_DOMAIN 으로 요청합니다.
+  sudo certbot certonly --webroot -w /var/www/html -d "$ORIGIN_DOMAIN" --cert-name "$ORIGIN_DOMAIN" --non-interactive --agree-tos --register-unsafely-without-email --keep-until-expiring || true
   write_nginx_http
-  if [[ -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" && -f "/etc/letsencrypt/live/$DOMAIN/privkey.pem" ]]; then
+  if [[ -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/fullchain.pem" && -f "/etc/letsencrypt/live/$ORIGIN_DOMAIN/privkey.pem" ]]; then
     sudo tee -a /etc/nginx/sites-available/cs-flashcards >/dev/null <<EOF
 
 server {
@@ -433,8 +437,8 @@ server {
     listen [::]:443 ssl;
     server_name $DOMAIN $ORIGIN_DOMAIN;
 
-    ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/$ORIGIN_DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$ORIGIN_DOMAIN/privkey.pem;
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
